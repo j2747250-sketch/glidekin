@@ -1,0 +1,18 @@
+SIMULATED: first token after 600 ms, then 12 characters every 15 ms
+
+Last spoken word to first effect on screen
+  instant command, no model                 p50   316.2   p95   317.8   max   318.4  ms  n=20
+  request, early start on                   p50   817.1   p95   819.4   max   819.8  ms  n=20
+  request, early start off                  p50  1263.9   p95  1267.6   max  1270.8  ms  n=20
+  (acting only after the whole reply would add about 180 ms here)
+
+Engine overhead (model answers instantly)
+  request to first effect                   p50     0.8   p95     1.1   max     1.4  ms  n=100
+
+Interruptions at random moments
+  input to control returned (engine only)   p50     0.0   p95     0.0   max     0.0  ms  n=200
+  runs with any mouse/key event after that: 0 of 200
+
+Reliability while the interface keeps changing under the agent
+  clicks on the intended button 547, on a wrong one 0
+  runs finished 36, stopped to ask because the button now said Delete 64, of 100
