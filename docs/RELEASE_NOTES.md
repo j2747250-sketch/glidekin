@@ -1,0 +1,14 @@
+## Install
+
+1. Download **Updraft.dmg**, open it and drag Updraft onto Applications.
+2. Open Updraft. macOS says it can't verify the app, because it isn't signed with a paid Apple Developer account. Click **Done**.
+3. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You do this once per version.
+4. Allow Accessibility and Screen Recording, then choose a model in Settings.
+
+Needs macOS 14 or later. Used so far on Apple silicon; the Intel half of the app is untested.
+
+**Updating?** macOS treats each version as a new app. In Privacy & Security, remove Updraft from Accessibility and Screen Recording, then allow it again.
+
+This is an early version that controls your real mouse and keyboard. Start with harmless tasks. **Esc twice** stops it.
+
+This download was built by GitHub from the public source. If you'd rather not bypass the macOS warning, build it yourself: see the README.

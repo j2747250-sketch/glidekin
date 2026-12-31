@@ -3,8 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 command -v swift >/dev/null && xcrun --find swiftc >/dev/null 2>&1 || { echo "Apple's Command Line Tools are missing. Run: xcode-select --install"; exit 1; }
-swift build -c release --product Updraft
-BIN="$(swift build -c release --show-bin-path)/Updraft"
+# UPDRAFT_ARCHS="arm64 x86_64" makes a universal build (needs full Xcode).
+FLAGS=(-c release); for a in ${UPDRAFT_ARCHS:-}; do FLAGS+=(--arch "$a"); done
+swift build "${FLAGS[@]}" --product Updraft
+BIN="$(swift build "${FLAGS[@]}" --show-bin-path)/Updraft"
 APP="build/Updraft.app"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/Updraft"
