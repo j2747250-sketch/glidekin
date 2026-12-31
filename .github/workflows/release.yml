@@ -1,29 +1,25 @@
 name: Release
-on:
-  push:
-    tags: ["v*"]
+# Actions > Release > Run workflow. Publishes the version number found in scripts/build_app.sh.
+on: workflow_dispatch
 permissions:
-  contents: write
+  contents: read
 jobs:
-  dmg:
-    runs-on: macos-latest
+  build:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Tag matches app version
-        run: grep -q "<string>${GITHUB_REF_NAME#v}</string>" scripts/build_app.sh
-      - run: scripts/test.sh
-      - run: UPDRAFT_ARCHS="arm64 x86_64" scripts/build_app.sh
-      - run: lipo -info build/Updraft.app/Contents/MacOS/Updraft
-      - name: App opens and survives typing
-        timeout-minutes: 3
-        run: |
-          mkdir -p build/report
-          build/Updraft.app/Contents/MacOS/Updraft --smoke "$PWD/build/report"
-          grep "smoke ok" build/report/updraft-smoke.txt
-      - run: scripts/make_dmg.sh
-      - name: Publish
-        env:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Updraft-dmg
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { cat docs/RELEASE_NOTES.md; echo; echo "SHA-256: \`$(shasum -a 256 build/Updraft.dmg | cut -d' ' -f1)\`"; } > build/notes.md
-          gh release create "$GITHUB_REF_NAME" build/Updraft.dmg --title "Updraft ${GITHUB_REF_NAME#v}" --notes-file build/notes.md
+          v=$(grep -A0 CFBundleShortVersionString scripts/build_app.sh | sed -E 's/.*<string>([0-9.]+)<.*/\1/')
+          test -n "$v"
+          { cat docs/RELEASE_NOTES.md; echo; echo "SHA-256: \`$(sha256sum Updraft.dmg | cut -d' ' -f1)\`"; } > notes.md
+          gh release create "v$v" Updraft.dmg --target "$GITHUB_SHA" --title "Updraft $v" --notes-file notes.md
