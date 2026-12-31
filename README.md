@@ -5,6 +5,8 @@ the screen to show you things, and lets go the moment you touch the mouse.
 
 macOS 14 or later. Swift only: no Python service, no Electron, no third-party packages. MIT licensed.
 
+**[Download for Mac](https://github.com/j2747250-sketch/updraft/releases/latest/download/Updraft.dmg)** (macOS 14 or later)
+
 **[Website, with a demo you can try](https://j2747250-sketch.github.io/updraft/)**
 
 <p>
@@ -19,8 +21,14 @@ macOS 14 or later. Swift only: no Python service, no Electron, no third-party pa
 
 ## Set up
 
+**With the download:** open the DMG and drag Updraft onto Applications. The first time you open it, macOS says it
+can't verify the app, because it isn't signed with a paid Apple Developer account. Click Done, then go to System
+Settings > Privacy & Security and click **Open Anyway**. Continue from step 3. Intel Macs are untested.
+
+**From source:**
+
 1. **Tools.** If you don't have them: `xcode-select --install`. Full Xcode is not needed.
-2. **Build and open.** There is no ready-made download yet; building takes about a minute.
+2. **Build and open.** Building takes about a minute.
    ```sh
    git clone https://github.com/j2747250-sketch/updraft.git
    cd updraft

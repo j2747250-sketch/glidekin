@@ -67,6 +67,7 @@ h1{font-weight:800;font-size:clamp(2.5rem,6.4vw,4.9rem);line-height:1;letter-spa
 
 main section{padding:5rem 0 0}
 h2{font-weight:800;font-size:clamp(1.75rem,3.4vw,2.5rem);line-height:1.1;letter-spacing:-.025em;margin:0 0 1.4rem;max-width:22ch;text-wrap:balance}
+h3{font-weight:700;font-size:1.15rem;margin:2.2rem 0 .3rem}h3+p{margin:0 0 .9rem;color:var(--soft)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:2.2rem 3rem;margin:0}
 .facts dt{font-weight:700;font-size:1.15rem}
 .facts dd{margin:.3rem 0 0;color:var(--soft)}
@@ -99,7 +100,7 @@ footer p{max-width:42em;margin:0 0 .5rem}
   <div class="intro">
     <h1>Tell your Mac what to do. Touch the mouse and it lets go.</h1>
     <p>Updraft is a free, open-source assistant for macOS. You talk or type. It sees your screen, moves a cursor of its own, and hands control back the moment you reach for yours.</p>
-    <div class="go"><a class="btn" href="#install">Install Updraft</a><span>macOS 14 or later</span></div>
+    <div class="go"><a class="btn" href="https://github.com/j2747250-sketch/updraft/releases/latest/download/Updraft.dmg">Download for Mac</a><a href="#install">How to install</a><span>Free, macOS 14 or later</span></div>
   </div>
 
   <div class="stage" id="stage" role="group" aria-label="An imitation of a Mac desktop where Updraft works in a notes app">
@@ -133,13 +134,15 @@ footer p{max-width:42em;margin:0 0 .5rem}
 
 <div class="high"><div class="wrap">
   <section id="install" class="two">
-    <div><h2>Install</h2><p>You build it yourself, which takes about a minute. You need Apple’s Command Line Tools, not the full Xcode.</p></div>
+    <div><h2>Install</h2><p>macOS will warn you the first time, because the app isn’t signed with a paid Apple Developer account. If you’d rather not bypass that, build it from the source instead.</p></div>
     <div>
+      <ol><li><a href="https://github.com/j2747250-sketch/updraft/releases/latest/download/Updraft.dmg">Download Updraft.dmg</a>, open it and drag Updraft onto Applications.</li><li>Open Updraft. When macOS says it can’t verify the app, click Done.</li><li>In System Settings, open Privacy &amp; Security, scroll down and click Open Anyway. You do this once per version.</li><li>Allow Accessibility and Screen Recording when it asks.</li><li>Choose a model in Settings and paste its key. It’s kept in your Keychain.</li><li>Press <kbd>Control</kbd> <kbd>Space</kbd> and type “scroll down”.</li></ol>
+      <h3>Or build it yourself</h3>
+      <p>It takes about a minute with Apple’s Command Line Tools. You don’t need the full Xcode.</p>
 <pre class="code" id="cmd" tabindex="0">git clone https://github.com/j2747250-sketch/updraft.git
 cd updraft
 scripts/build_app.sh --install</pre>
       <button class="copy" id="copy">Copy commands</button>
-      <ol style="margin-top:1.4rem"><li>Allow Accessibility and Screen Recording when it asks.</li><li>Choose a model in Settings and paste its key. It’s kept in your Keychain.</li><li>Press <kbd>Control</kbd> <kbd>Space</kbd> and type “scroll down”.</li></ol>
     </div>
   </section>
   <section class="two">
@@ -167,7 +170,7 @@ scripts/build_app.sh --install</pre>
   <section class="two">
     <div><h2>Before you trust it</h2></div>
     <ul>
-      <li>This is an early version, tried on very few Macs. Start with harmless tasks.</li>
+      <li>This is an early version, tried on very few Macs. Intel Macs are untested. Start with harmless tasks.</li>
       <li>The check before risky actions isn’t perfect. A button with no name can slip through. For careful work, set it to ask before every click.</li>
       <li>It takes one fresh picture per decision, so fast games and video aren’t its strength.</li>
       <li>Shortcuts assume a QWERTY keyboard layout.</li>
