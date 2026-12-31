@@ -5,6 +5,8 @@ the screen to show you things, and lets go the moment you touch the mouse.
 
 macOS 14 or later. Swift only: no Python service, no Electron, no third-party packages. MIT licensed.
 
+**[Website, with a demo you can try](https://j2747250-sketch.github.io/updraft/)**
+
 <p>
 <img src="docs/images/updraft-working.png" width="480" alt="The floating bar showing the current action and a three-step plan">
 <img src="docs/images/updraft-confirm.png" width="480" alt="The floating bar asking whether to allow clicking Send in Mail">
