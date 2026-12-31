@@ -1,7 +1,7 @@
 import AppKit
 import CoreMedia
 import ScreenCaptureKit
-import UpdraftCore
+import GlidekinCore
 import VideoToolbox
 
 /// Keeps the newest frame of every display warm in memory, so looking at the screen costs a JPEG
@@ -12,8 +12,8 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Send
     private var feeds: [CGDirectDisplayID: Feed] = [:]
     private var excluded: Set<pid_t> = []
     private var running = false
-    private let queue = DispatchQueue(label: "updraft.frames", qos: .userInteractive)
-    private let encoder = DispatchQueue(label: "updraft.jpeg", qos: .userInteractive, attributes: .concurrent)
+    private let queue = DispatchQueue(label: "glidekin.frames", qos: .userInteractive)
+    private let encoder = DispatchQueue(label: "glidekin.jpeg", qos: .userInteractive, attributes: .concurrent)
     var blocked: @Sendable () -> [String] = { [] }
     var onProblem: @Sendable (String) -> Void = { _ in }
 

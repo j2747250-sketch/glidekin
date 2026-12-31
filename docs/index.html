@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Updraft: talk to your Mac</title>
+<title>Glidekin: talk to your Mac</title>
 <meta name="description" content="A free, open-source assistant for macOS. It sees your screen, moves its own cursor, and lets go when you touch the mouse. Works with any model.">
-<meta property="og:title" content="Updraft: talk to your Mac">
+<meta property="og:title" content="Glidekin: talk to your Mac">
 <meta property="og:description" content="Free and open source. It sees your screen, moves its own cursor, and lets go when you touch the mouse.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://j2747250-sketch.github.io/updraft/images/updraft-working.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M2 2l22 9-10 3.500L10.500 24z' fill='%23e8551f'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://j2747250-sketch.github.io/glidekin/images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icon.png">
 <style>
 @font-face{font-family:Schibsted;src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{--sky:#cfe4f1;--high:#eaf4fa;--ink:#0c2b45;--soft:#3d5a72;--deep:#1c5d8f;--plane:#ff6b35;--line:#a5c6da}
@@ -91,19 +92,19 @@ footer p{max-width:42em;margin:0 0 .5rem}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="name" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 2l22 9-10 3.500L10.500 24z" fill="#ff6b35" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/></svg>Updraft</a>
-  <a href="https://github.com/j2747250-sketch/updraft">View on GitHub</a>
+  <a class="name" href="#top"><img src="images/icon.png" alt="" width="38" height="38">Glidekin</a>
+  <a href="https://github.com/j2747250-sketch/glidekin">View on GitHub</a>
 </div></header>
 
 <main id="top">
 <div class="wrap">
   <div class="intro">
     <h1>Tell your Mac what to do. Touch the mouse and it lets go.</h1>
-    <p>Updraft is a free, open-source assistant for macOS. You talk or type. It sees your screen, moves a cursor of its own, and hands control back the moment you reach for yours.</p>
-    <div class="go"><a class="btn" href="https://github.com/j2747250-sketch/updraft/releases/latest/download/Updraft.dmg">Download for Mac</a><a href="#install">How to install</a><span>Free, macOS 14 or later</span></div>
+    <p>Glidekin is a free, open-source assistant for macOS. You talk or type. It sees your screen, moves a cursor of its own, and hands control back the moment you reach for yours.</p>
+    <div class="go"><a class="btn" href="https://github.com/j2747250-sketch/glidekin/releases/latest/download/Glidekin.dmg">Download for Mac</a><a href="#install">How to install</a><span>Free, macOS 14 or later</span></div>
   </div>
 
-  <div class="stage" id="stage" role="group" aria-label="An imitation of a Mac desktop where Updraft works in a notes app">
+  <div class="stage" id="stage" role="group" aria-label="An imitation of a Mac desktop where Glidekin works in a notes app">
     <div class="bar" id="bar">
       <div class="top"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="heard" id="heard">Ask, or tell your Mac what to do</span><button id="play" hidden>Continue</button></div>
       <div class="status" id="status" aria-live="polite">Ready</div>
@@ -136,11 +137,11 @@ footer p{max-width:42em;margin:0 0 .5rem}
   <section id="install" class="two">
     <div><h2>Install</h2><p>macOS will warn you the first time, because the app isn’t signed with a paid Apple Developer account. If you’d rather not bypass that, build it from the source instead.</p></div>
     <div>
-      <ol><li><a href="https://github.com/j2747250-sketch/updraft/releases/latest/download/Updraft.dmg">Download Updraft.dmg</a>, open it and drag Updraft onto Applications.</li><li>Open Updraft. When macOS says it can’t verify the app, click Done.</li><li>In System Settings, open Privacy &amp; Security, scroll down and click Open Anyway. You do this once per version.</li><li>Allow Accessibility and Screen Recording when it asks.</li><li>Choose a model in Settings and paste its key. It’s kept in your Keychain.</li><li>Press <kbd>Control</kbd> <kbd>Space</kbd> and type “scroll down”.</li></ol>
+      <ol><li><a href="https://github.com/j2747250-sketch/glidekin/releases/latest/download/Glidekin.dmg">Download Glidekin.dmg</a>, open it and drag Glidekin onto Applications.</li><li>Open Glidekin. When macOS says it can’t verify the app, click Done.</li><li>In System Settings, open Privacy &amp; Security, scroll down and click Open Anyway. You do this once per version.</li><li>Allow Accessibility and Screen Recording when it asks.</li><li>Choose a model in Settings and paste its key. It’s kept in your Keychain.</li><li>Press <kbd>Control</kbd> <kbd>Space</kbd> and type “scroll down”.</li></ol>
       <h3>Or build it yourself</h3>
       <p>It takes about a minute with Apple’s Command Line Tools. You don’t need the full Xcode.</p>
-<pre class="code" id="cmd" tabindex="0">git clone https://github.com/j2747250-sketch/updraft.git
-cd updraft
+<pre class="code" id="cmd" tabindex="0">git clone https://github.com/j2747250-sketch/glidekin.git
+cd glidekin
 scripts/build_app.sh --install</pre>
       <button class="copy" id="copy">Copy commands</button>
     </div>
@@ -177,7 +178,7 @@ scripts/build_app.sh --install</pre>
     </ul>
   </section>
   <footer>
-    <p><a href="https://github.com/j2747250-sketch/updraft">Source code</a>, <a href="https://github.com/j2747250-sketch/updraft/blob/main/docs/DESIGN.md">how it works</a> and <a href="https://github.com/j2747250-sketch/updraft/issues">report a problem</a>. MIT licence.</p>
+    <p><a href="https://github.com/j2747250-sketch/glidekin">Source code</a>, <a href="https://github.com/j2747250-sketch/glidekin/blob/main/docs/DESIGN.md">how it works</a> and <a href="https://github.com/j2747250-sketch/glidekin/issues">report a problem</a>. MIT licence.</p>
     <p>An independent project inspired by OpenAI’s Skydive. Not affiliated with or endorsed by OpenAI.</p>
   </footer>
 </div>

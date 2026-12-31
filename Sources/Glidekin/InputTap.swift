@@ -1,5 +1,5 @@
 import AppKit
-import UpdraftCore
+import GlidekinCore
 
 /// Watches the physical mouse and keyboard on its own high-priority thread. The callback revokes the
 /// agent's permit synchronously; nothing waits for the main thread or an actor.
@@ -35,7 +35,7 @@ final class InputTap: @unchecked Sendable {
             CGEvent.tapEnable(tap: t, enable: true)
             CFRunLoopRun()
         }
-        th.name = "updraft.input"; th.qualityOfService = .userInteractive; th.start()
+        th.name = "glidekin.input"; th.qualityOfService = .userInteractive; th.start()
         return true
     }
 

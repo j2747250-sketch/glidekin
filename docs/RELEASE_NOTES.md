@@ -1,13 +1,15 @@
+**Updraft is now Glidekin**, with its own icon. Your settings and API key come across the first time you open it. If macOS asks to use a saved key, choose Allow. You can then delete Updraft.
+
 ## Install
 
-1. Download **Updraft.dmg**, open it and drag Updraft onto Applications.
-2. Open Updraft. macOS says it can't verify the app, because it isn't signed with a paid Apple Developer account. Click **Done**.
+1. Download **Glidekin.dmg**, open it and drag Glidekin onto Applications.
+2. Open Glidekin. macOS says it can't verify the app, because it isn't signed with a paid Apple Developer account. Click **Done**.
 3. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You do this once per version.
 4. Allow Accessibility and Screen Recording, then choose a model in Settings.
 
 Needs macOS 14 or later. Used so far on Apple silicon; the Intel half of the app is untested.
 
-**Updating?** macOS treats each version as a new app. In Privacy & Security, remove Updraft from Accessibility and Screen Recording, then allow it again.
+**Updating?** macOS treats each version as a new app. In Privacy & Security, remove Glidekin from Accessibility and Screen Recording, then allow it again.
 
 This is an early version that controls your real mouse and keyboard. Start with harmless tasks. **Esc twice** stops it.
 

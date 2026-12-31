@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fc6"/><stop offset="1" stop-color="#b9def0"/></linearGradient>
+    <linearGradient id="fly" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4f"/><stop offset="1" stop-color="#f4511e"/></linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0c2b45" flood-opacity=".32"/></filter>
+    <clipPath id="c"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#sky)"/>
+  <g clip-path="url(#c)" stroke-linejoin="round">
+    <path d="M208 476l231 94.5 -105 36.75 -36.75 99.75z" fill="#fff" stroke="#fff" stroke-width="22" filter="url(#s)"/>
+    <path d="M416 250l407 166.5 -185 64.75 -64.75 175.75z" fill="url(#fly)" stroke="#fff" stroke-width="36" paint-order="stroke" filter="url(#s)"/>
+  </g>
+</svg>

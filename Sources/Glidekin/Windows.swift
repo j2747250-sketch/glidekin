@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import UpdraftCore
+import GlidekinCore
 
 // MARK: Permissions
 
@@ -21,12 +21,12 @@ import UpdraftCore
     var done: () -> Void, relaunch: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Set up Updraft").font(.system(size: 22, weight: .bold))
+            Text("Set up Glidekin").font(.system(size: 22, weight: .bold))
             row("Accessibility", "Click, type, read button names, and notice when you take over.", p.accessibility, p.askAccessibility)
-            row("Screen Recording", "See your screen while Updraft is open. Frames stay in memory and go only to the model you choose.", p.screen, p.askScreen)
-            Text("The microphone is asked for the first time you turn it on. macOS may need Updraft to restart after you allow Screen Recording.")
+            row("Screen Recording", "See your screen while Glidekin is open. Frames stay in memory and go only to the model you choose.", p.screen, p.askScreen)
+            Text("The microphone is asked for the first time you turn it on. macOS may need Glidekin to restart after you allow Screen Recording.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            HStack { Button("Restart Updraft", action: relaunch); Spacer(); Button("Continue", action: done).buttonStyle(.borderedProminent).disabled(!p.ready) }
+            HStack { Button("Restart Glidekin", action: relaunch); Spacer(); Button("Continue", action: done).buttonStyle(.borderedProminent).disabled(!p.ready) }
         }.padding(24).frame(width: 460)
     }
     private func row(_ t: String, _ d: String, _ ok: Bool, _ ask: @escaping () -> Void) -> some View {
@@ -122,7 +122,7 @@ import UpdraftCore
 
     private final class Dot: NSView {
         let id: Int, hit: (Int) -> Void
-        init(_ id: Int, _ f: NSRect, _ hit: @escaping (Int) -> Void) { self.id = id; self.hit = hit; super.init(frame: f); wantsLayer = true; layer?.cornerRadius = f.width / 2; layer?.backgroundColor = updraftAccent.cgColor }
+        init(_ id: Int, _ f: NSRect, _ hit: @escaping (Int) -> Void) { self.id = id; self.hit = hit; super.init(frame: f); wantsLayer = true; layer?.cornerRadius = f.width / 2; layer?.backgroundColor = glidekinAccent.cgColor }
         required init?(coder: NSCoder) { fatalError() }
         override func acceptsFirstMouse(for e: NSEvent?) -> Bool { true }
         override func mouseDown(with e: NSEvent) { hit(id); layer?.backgroundColor = NSColor.systemGreen.cgColor }

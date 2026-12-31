@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import UpdraftCore
+import GlidekinCore
 
 @MainActor final class BarModel: ObservableObject {
     @Published var draft = ""
@@ -38,7 +38,7 @@ import UpdraftCore
     @ObservedObject var m: BarModel
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var still
-    private let accent = Color(nsColor: updraftAccent)
+    private let accent = Color(nsColor: glidekinAccent)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

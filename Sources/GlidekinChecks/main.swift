@@ -1,5 +1,5 @@
 import Foundation
-import UpdraftCore
+import GlidekinCore
 #if canImport(Glibc)
 import Glibc
 #endif
@@ -276,7 +276,7 @@ await check("metrics contain no content") {
     let j = String(decoding: try JSONEncoder().encode(r.metrics.traces), as: UTF8.self); expect(!j.contains("secret") && !j.contains("private"))
 }
 
-if let base = ProcessInfo.processInfo.environment["UPDRAFT_MOCK_URL"] {
+if let base = ProcessInfo.processInfo.environment["GLIDEKIN_MOCK_URL"] {
     print("Real HTTP streaming against a mock server")
     func fetch(_ k: ProviderConfig.Kind, _ model: String, key: String = "k") async -> Result<String, ModelError> {
         let p = HTTPPlanner(config: .init(kind: k, baseURL: base, model: model), key: key)

@@ -1,5 +1,5 @@
 import Foundation
-import UpdraftCore
+import GlidekinCore
 
 enum T { static var passed = 0, failed = 0
     static var problems: [String] = [] }

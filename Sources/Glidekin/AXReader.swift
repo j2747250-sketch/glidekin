@@ -1,6 +1,6 @@
 import AppKit
 import ApplicationServices
-import UpdraftCore
+import GlidekinCore
 
 /// Reads the accessibility tree of the front window. Ids stay attached to the same element between
 /// reads, so "e12" keeps meaning the same button for as long as that button exists.
@@ -10,7 +10,7 @@ final class AXReader: @unchecked Sendable {
         static func == (a: Key, b: Key) -> Bool { CFEqual(a.el, b.el) }
         func hash(into h: inout Hasher) { h.combine(CFHash(el)) }
     }
-    private let queue = DispatchQueue(label: "updraft.ax", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "glidekin.ax", qos: .userInteractive)
     private var ids: [Key: String] = [:], byID: [String: AXUIElement] = [:], counter = 0
     private var awakened: Set<pid_t> = []
     private let system = AXUIElementCreateSystemWide()

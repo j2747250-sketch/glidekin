@@ -12,17 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/test.sh
-      - run: UPDRAFT_ARCHS="arm64 x86_64" scripts/build_app.sh
-      - run: lipo -info build/Updraft.app/Contents/MacOS/Updraft
+      - run: GLIDEKIN_ARCHS="arm64 x86_64" scripts/build_app.sh
+      - run: lipo -info build/Glidekin.app/Contents/MacOS/Glidekin
       - name: App opens and survives typing
         timeout-minutes: 3
         run: |
           mkdir -p build/report
-          build/Updraft.app/Contents/MacOS/Updraft --smoke "$PWD/build/report"
-          grep "smoke ok" build/report/updraft-smoke.txt
+          build/Glidekin.app/Contents/MacOS/Glidekin --smoke "$PWD/build/report"
+          grep "smoke ok" build/report/glidekin-smoke.txt
       - run: scripts/make_dmg.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Updraft-dmg
-          path: build/Updraft.dmg
+          name: Glidekin-dmg
+          path: build/Glidekin.dmg
           if-no-files-found: error

@@ -1,5 +1,5 @@
 import Foundation
-import UpdraftCore
+import GlidekinCore
 #if canImport(Glibc)
 import Glibc
 #endif

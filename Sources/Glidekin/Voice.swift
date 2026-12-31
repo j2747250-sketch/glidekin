@@ -1,6 +1,6 @@
 import AVFoundation
 import Speech
-import UpdraftCore
+import GlidekinCore
 
 protocol SpeechEngine: AnyObject {
     func start() throws
@@ -15,7 +15,7 @@ struct SpeechProblem: Error, LocalizedError { var errorDescription: String?; ini
 final class Voice: @unchecked Sendable {
     private let audio = AVAudioEngine()
     private var engine: SpeechEngine?
-    private let q = DispatchQueue(label: "updraft.voice", qos: .userInteractive)
+    private let q = DispatchQueue(label: "glidekin.voice", qos: .userInteractive)
     private var floorLevel: Float = 0.004, loudUntil = 0.0, observer: NSObjectProtocol?, on = false
     var onPartial: @Sendable (String) -> Void = { _ in }
     var onLevel: @Sendable (Double) -> Void = { _ in }
@@ -98,7 +98,7 @@ final class AppleSpeech: SpeechEngine, @unchecked Sendable {
         }
         guard let r = found else { throw SpeechProblem("Apple speech recognition doesn’t support \(language).") }
         guard r.supportsOnDeviceRecognition || allowCloud else {
-            throw SpeechProblem("On-device recognition isn’t available for \(language). Add the language under System Settings > Keyboard > Dictation, or allow Apple’s servers in Updraft’s Settings.")
+            throw SpeechProblem("On-device recognition isn’t available for \(language). Add the language under System Settings > Keyboard > Dictation, or allow Apple’s servers in Glidekin’s Settings.")
         }
         rec = r; onDevice = r.supportsOnDeviceRecognition; words = Array(vocabulary.prefix(100)); self.onPartial = onPartial; self.onProblem = onProblem
     }

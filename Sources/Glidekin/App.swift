@@ -3,14 +3,14 @@ import AVFoundation
 import Carbon.HIToolbox
 import Combine
 import SwiftUI
-import UpdraftCore
+import GlidekinCore
 
 @MainActor final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let gate = ControlGate(), bar = BarModel(), permissions = Permissions()
     private let ax = AXReader(), capture = Capture(), overlay = Overlay(), apps = AppIndex(), voice = Voice()
     private let settingsBox = Locked(Config())
     private lazy var support: URL = {
-        let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Updraft")
+        let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Glidekin")
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); return u
     }()
     private lazy var metrics = Metrics(file: support.appendingPathComponent("metrics.jsonl"))
@@ -28,6 +28,7 @@ import UpdraftCore
     // MARK: Launch
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        adoptOldSettings()
         if let d = UserDefaults.standard.data(forKey: "settings") { settingsBox.value = Config.decode(d) }
         NSApp.mainMenu = Self.menu()
         let box = settingsBox
@@ -44,7 +45,7 @@ import UpdraftCore
         wireBar(); wireInput(); wireVoice()
         overlay.rebuild()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "paperplane.fill", accessibilityDescription: "Updraft")
+        item.button?.image = Self.menuIcon()
         item.menu = statusMenu()
         registerHotKey()
         Task.detached { [apps] in apps.refresh() }
@@ -59,8 +60,20 @@ import UpdraftCore
         if permissions.ready { ready() } else { welcome() }
     }
 
+    /// Versions before 0.2 were called Updraft. Bring their settings and key across once.
+    private func adoptOldSettings() {
+        let now = UserDefaults.standard
+        guard !CommandLine.arguments.contains("--smoke"), now.data(forKey: "settings") == nil,
+              let d = UserDefaults(suiteName: "dev.updraft.mac")?.data(forKey: "settings") else { return }
+        now.set(d, forKey: "settings")
+        for account in Set([URL(string: Config.decode(d).provider.baseURL)?.host ?? "", "api.openai.com"]) where !account.isEmpty && Keychain.get(account).isEmpty {
+            let old = Keychain.get(account, service: "dev.updraft.keys")
+            if !old.isEmpty { Keychain.set(old, account) }
+        }
+    }
+
     private func ready() {
-        guard tap.start() else { say("Updraft can’t watch for your mouse and keyboard yet. Turn Accessibility off and on again for it.", problem: true); panel.show(typing: false); return }
+        guard tap.start() else { say("Glidekin can’t watch for your mouse and keyboard yet. Turn Accessibility off and on again for it.", problem: true); panel.show(typing: false); return }
         if settings.provider.model.isEmpty || (Keychain.get(host).isEmpty && !settings.provider.isLocal) { openSettings() } else { open(typing: true) }
     }
     private var host: String { URL(string: settings.provider.baseURL)?.host ?? "" }
@@ -96,7 +109,7 @@ import UpdraftCore
     private func wireInput() {
         tap.onYield = { [weak self] in DispatchQueue.main.async { self?.pause(.userInput) } }
         tap.onDoubleEscape = { [weak self] in DispatchQueue.main.async { self?.stopAll() } }
-        tap.onTapLost = { [weak self] in DispatchQueue.main.async { self?.pause(.paused); self?.say("Paused: macOS briefly stopped Updraft from seeing your input.", problem: true) } }
+        tap.onTapLost = { [weak self] in DispatchQueue.main.async { self?.pause(.paused); self?.say("Paused: macOS briefly stopped Glidekin from seeing your input.", problem: true) } }
     }
 
     private func pause(_ why: StopReason) { gate.revoke(); overlay.freeze(); mouth.stopSpeaking(at: .immediate); Task { await agent.interrupted(why) } }
@@ -178,7 +191,7 @@ import UpdraftCore
         Task {
             if let p = await Voice.authorize(apple: settings.speech == .apple) { say(p, problem: true); return }
             do {
-                try voice.start(settings, key: Keychain.get("api.openai.com"), vocabulary: ["Updraft"] + apps.names)
+                try voice.start(settings, key: Keychain.get("api.openai.com"), vocabulary: ["Glidekin"] + apps.names)
                 bar.listening = true; bar.isProblem = false; ear.reset()
                 ticker?.invalidate()
                 let t = Timer(timeInterval: 0.02, repeats: true) { [weak self = self] _ in MainActor.assumeIsolated { self?.tick() } }
@@ -210,7 +223,7 @@ import UpdraftCore
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
         if RegisterEventHotKey(UInt32(kVK_Space), UInt32(controlKey), EventHotKeyID(signature: 0x55504454, id: 1), GetApplicationEventTarget(), 0, &hotKey) != noErr {
-            say("Control-Space is taken by another app. Open Updraft from the menu bar instead.", problem: true)
+            say("Control-Space is taken by another app. Open Glidekin from the menu bar instead.", problem: true)
         }
     }
 
@@ -223,16 +236,33 @@ import UpdraftCore
         panel.show(typing: typing)
         planner?.warmUp()
         capture.onProblem = { [weak self] t in DispatchQueue.main.async { self?.say(t, problem: true) } }
-        Task { do { try await capture.start() } catch { say("Updraft can’t see the screen. Allow Screen Recording, then restart Updraft.", problem: true) } }
+        Task { do { try await capture.start() } catch { say("Glidekin can’t see the screen. Allow Screen Recording, then restart Glidekin.", problem: true) } }
     }
     private func close() { stopAll(); stopListening(); panel.releaseKeyboard(); panel.orderOut(nil); Task { await capture.stop() } }
+
+    /// The two cursors from the app icon, as a template so macOS tints it for light and dark menu bars.
+    private static func menuIcon() -> NSImage {
+        let img = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
+            func cursor(_ x: Double, _ y: Double, _ k: Double, fill: Bool) {
+                let p = NSBezierPath()
+                p.move(to: NSPoint(x: x, y: y)); p.line(to: NSPoint(x: x + 22 * k, y: y + 9 * k))
+                p.line(to: NSPoint(x: x + 12 * k, y: y + 12.5 * k)); p.line(to: NSPoint(x: x + 8.5 * k, y: y + 22 * k)); p.close()
+                p.lineJoinStyle = .round; p.lineWidth = 1.2; NSColor.black.set()
+                if fill { p.fill() }; p.stroke()
+            }
+            cursor(1.2, 9, 0.29, fill: false); cursor(6.4, 1.8, 0.48, fill: true)
+            return true
+        }
+        img.isTemplate = true; img.accessibilityDescription = "Glidekin"
+        return img
+    }
 
     private func statusMenu() -> NSMenu {
         let m = NSMenu()
         func add(_ t: String, _ s: Selector, _ k: String = "") { let i = NSMenuItem(title: t, action: s, keyEquivalent: k); i.target = self; m.addItem(i) }
-        add("Open Updraft  (⌃Space)", #selector(toggleBar)); add("Stop everything", #selector(menuStop)); m.addItem(.separator())
+        add("Open Glidekin  (⌃Space)", #selector(toggleBar)); add("Stop everything", #selector(menuStop)); m.addItem(.separator())
         add("Settings…", #selector(openSettings), ","); add("Diagnostics…", #selector(openDiagnostics)); add("Permissions…", #selector(welcome)); m.addItem(.separator())
-        m.addItem(NSMenuItem(title: "Quit Updraft", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")); return m
+        m.addItem(NSMenuItem(title: "Quit Glidekin", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")); return m
     }
     /// Without an Edit menu, paste doesn't work in the settings fields.
     private static func menu() -> NSMenu {
@@ -250,7 +280,7 @@ import UpdraftCore
     }
     @objc private func openSettings() {
         pause(.paused)
-        window("settings", "Updraft Settings", SettingsView(s: settings) { [weak self] s in
+        window("settings", "Glidekin Settings", SettingsView(s: settings) { [weak self] s in
             guard let self else { return }
             self.settingsBox.value = s; UserDefaults.standard.set(try? s.encoded(), forKey: "settings")
             let p = self.makePlanner(), o = self.options(), again = self.bar.listening
@@ -259,7 +289,7 @@ import UpdraftCore
             self.windows["settings"]?.close(); self.bar.isProblem = false; self.bar.caption = ""; self.open(typing: false)
         })
     }
-    @objc private func openDiagnostics() { _ = tap.start(); window("diagnostics", "Updraft Diagnostics", DiagnosticsView(d: diagnostics, log: support.appendingPathComponent("metrics.jsonl"))) }
+    @objc private func openDiagnostics() { _ = tap.start(); window("diagnostics", "Glidekin Diagnostics", DiagnosticsView(d: diagnostics, log: support.appendingPathComponent("metrics.jsonl"))) }
     @objc private func welcome() {
         permissions.watch()
         window("welcome", "Welcome", WelcomeView(p: permissions, done: { [weak self] in self?.windows["welcome"]?.close(); self?.ready() }, relaunch: { [weak self] in self?.relaunch() }))
@@ -278,7 +308,7 @@ import UpdraftCore
             RunLoop.main.run(until: Date().addingTimeInterval(0.25)); panel.fit(); RunLoop.main.run(until: Date().addingTimeInterval(0.15))
             guard let v = panel.contentView, let r = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
             v.cacheDisplay(in: v.bounds, to: r)
-            try? r.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("updraft-\(name).png"))
+            try? r.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("glidekin-\(name).png"))
         }
         shot("idle")
         for c in "typing quickly" { bar.draft.append(c); bar.level = Double.random(in: 0...1); bar.isProblem.toggle() }
@@ -287,7 +317,7 @@ import UpdraftCore
         bar.plan = []; bar.state = .confirming; bar.confirm = ConfirmRequest(id: 1, text: "Click “Send” in Mail"); shot("confirm")
         bar.confirm = nil; bar.state = .paused("You have control"); shot("paused")
         let lines = ["displays: \(Capture.displays().map { "\($0.index) \($0.frame)" })", "apps found: \(apps.names.count)", "accessibility: \(AXIsProcessTrusted())", "screen recording: \(CGPreflightScreenCaptureAccess())", "smoke ok"]
-        try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("updraft-smoke.txt"), atomically: true, encoding: .utf8)
+        try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("glidekin-smoke.txt"), atomically: true, encoding: .utf8)
         exit(0)
     }
 }

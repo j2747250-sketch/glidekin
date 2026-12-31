@@ -1,8 +1,8 @@
 import AppKit
 import QuartzCore
-import UpdraftCore
+import GlidekinCore
 
-let updraftAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
+let glidekinAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
 
 /// Draws the assistant's own cursor and its notes on every display. Clicks pass straight through,
 /// and the windows are excluded from what the model sees.
@@ -47,7 +47,7 @@ let updraftAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
         let box = CALayer(); box.bounds = CGRect(x: 0, y: 0, width: 30, height: 30); box.anchorPoint = CGPoint(x: 0, y: 1)
         let p = CGMutablePath()
         p.move(to: CGPoint(x: 1, y: 29)); p.addLine(to: CGPoint(x: 24, y: 19)); p.addLine(to: CGPoint(x: 13.5, y: 15.5)); p.addLine(to: CGPoint(x: 10, y: 5)); p.closeSubpath()
-        let s = CAShapeLayer(); s.path = p; s.fillColor = updraftAccent.cgColor; s.strokeColor = NSColor.white.cgColor; s.lineWidth = 2; s.lineJoin = .round
+        let s = CAShapeLayer(); s.path = p; s.fillColor = glidekinAccent.cgColor; s.strokeColor = NSColor.white.cgColor; s.lineWidth = 2; s.lineJoin = .round
         s.shadowColor = NSColor.black.cgColor; s.shadowOpacity = 0.35; s.shadowRadius = 4; s.shadowOffset = CGSize(width: 0, height: -2); s.contentsScale = scale
         box.addSublayer(s); return box
     }
@@ -98,7 +98,7 @@ let updraftAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
         guard let p = position, let pane = panes.first(where: { $0.frame.contains(p) }) else { return }
         let r = CAShapeLayer(); let c = local(p, pane)
         r.path = CGPath(ellipseIn: CGRect(x: -16, y: -16, width: 32, height: 32), transform: nil); r.position = c
-        r.fillColor = nil; r.strokeColor = updraftAccent.cgColor; r.lineWidth = 2.5; r.opacity = 0
+        r.fillColor = nil; r.strokeColor = glidekinAccent.cgColor; r.lineWidth = 2.5; r.opacity = 0
         pane.window.contentView?.layer?.addSublayer(r)
         let s = CABasicAnimation(keyPath: "transform.scale"); s.fromValue = 0.3; s.toValue = 1.2
         let o = CABasicAnimation(keyPath: "opacity"); o.fromValue = 0.9; o.toValue = 0
@@ -116,13 +116,13 @@ let updraftAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
         let r = box.map { b -> CGRect in let o = local(Pt(b.x, b.y + b.h), pane); return CGRect(x: o.x, y: o.y, width: b.w, height: b.h).insetBy(dx: -6, dy: -6) }
             ?? CGRect(x: c.x - 26, y: c.y - 26, width: 52, height: 52)
         func shape(_ path: CGPath, fill: CGColor? = nil) -> CAShapeLayer {
-            let s = CAShapeLayer(); s.path = path; s.strokeColor = updraftAccent.cgColor; s.fillColor = fill; s.lineWidth = 3; s.lineCap = .round; s.lineJoin = .round
+            let s = CAShapeLayer(); s.path = path; s.strokeColor = glidekinAccent.cgColor; s.fillColor = fill; s.lineWidth = 3; s.lineCap = .round; s.lineJoin = .round
             s.shadowColor = NSColor.black.cgColor; s.shadowOpacity = 0.3; s.shadowRadius = 3; s.shadowOffset = .zero
             return s
         }
         let layer = CALayer()
-        if kind == .box || (kind == .point && box != nil) { layer.addSublayer(shape(CGPath(roundedRect: r, cornerWidth: 9, cornerHeight: 9, transform: nil), fill: updraftAccent.withAlphaComponent(0.10).cgColor)) }
-        else if kind == .point { layer.addSublayer(shape(CGPath(ellipseIn: r, transform: nil), fill: updraftAccent.withAlphaComponent(0.12).cgColor)) }
+        if kind == .box || (kind == .point && box != nil) { layer.addSublayer(shape(CGPath(roundedRect: r, cornerWidth: 9, cornerHeight: 9, transform: nil), fill: glidekinAccent.withAlphaComponent(0.10).cgColor)) }
+        else if kind == .point { layer.addSublayer(shape(CGPath(ellipseIn: r, transform: nil), fill: glidekinAccent.withAlphaComponent(0.12).cgColor)) }
 
         // Label goes on whichever side has room.
         let above = r.maxY + 90 < H, side: CGFloat = r.midX > W * 0.7 ? -1 : 1
@@ -138,7 +138,7 @@ let updraftAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
             let font = NSFont.systemFont(ofSize: 14, weight: .semibold), str = String(text.prefix(140))
             let size = (str as NSString).boundingRect(with: CGSize(width: 280, height: 200), options: [.usesLineFragmentOrigin], attributes: [.font: font]).size
             let w = ceil(size.width) + 22, h = ceil(size.height) + 14
-            let pill = CALayer(); pill.backgroundColor = updraftAccent.blended(withFraction: 0.35, of: .black)!.cgColor; pill.cornerRadius = 10
+            let pill = CALayer(); pill.backgroundColor = glidekinAccent.blended(withFraction: 0.35, of: .black)!.cgColor; pill.cornerRadius = 10
             pill.frame = CGRect(x: min(max(anchor.x - w / 2, 8), W - w - 8), y: min(max(above ? anchor.y : anchor.y - h, 8), H - h - 8), width: w, height: h)
             let t = CATextLayer(); t.string = NSAttributedString(string: str, attributes: [.font: font, .foregroundColor: NSColor.white])
             t.frame = CGRect(x: 11, y: 6, width: w - 20, height: h - 12); t.isWrapped = true; t.contentsScale = pane.window.backingScaleFactor

@@ -63,7 +63,7 @@ public struct SafetyPolicy: Sendable {
             else { verdict = .allow }
         case .key(let k):
             guard let c = KeyCombo(k) else { return .deny("unknown key") }
-            if c == KeyCombo("ctrl+space") { return .deny("reserved for Updraft") }
+            if c == KeyCombo("ctrl+space") { return .deny("reserved for Glidekin") }
             if c.key == "return", Self.terminals.contains(s.bundleID) { verdict = .confirm("Run the command typed in \(s.app)") }
             else if c.key == "return", isMessaging(s) { verdict = .confirm("Press \(k) in \(s.app). This may send your message") }
             else if c.key == "return", let f = focused, Self.isRiskyLabel(f.label), f.role == "button" { verdict = .confirm("Press “\(f.label)” in \(s.app)") }

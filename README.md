@@ -1,17 +1,19 @@
-# Updraft
+<img src="docs/images/icon.png" width="96" alt="Glidekin icon: two cursors flying side by side, one white and one orange">
+
+# Glidekin
 
 A Mac assistant you talk or type to. It sees the screen, uses its own cursor and keyboard, draws on
 the screen to show you things, and lets go the moment you touch the mouse.
 
 macOS 14 or later. Swift only: no Python service, no Electron, no third-party packages. MIT licensed.
 
-**[Download for Mac](https://github.com/j2747250-sketch/updraft/releases/latest/download/Updraft.dmg)** (macOS 14 or later)
+**[Download for Mac](https://github.com/j2747250-sketch/glidekin/releases/latest/download/Glidekin.dmg)** (macOS 14 or later)
 
-**[Website, with a demo you can try](https://j2747250-sketch.github.io/updraft/)**
+**[Website, with a demo you can try](https://j2747250-sketch.github.io/glidekin/)**
 
 <p>
-<img src="docs/images/updraft-working.png" width="480" alt="The floating bar showing the current action and a three-step plan">
-<img src="docs/images/updraft-confirm.png" width="480" alt="The floating bar asking whether to allow clicking Send in Mail">
+<img src="docs/images/glidekin-working.png" width="480" alt="The floating bar showing the current action and a three-step plan">
+<img src="docs/images/glidekin-confirm.png" width="480" alt="The floating bar asking whether to allow clicking Send in Mail">
 </p>
 
 > **Early version.** It controls your real mouse and keyboard. It asks before sending, paying or deleting,
@@ -21,7 +23,7 @@ macOS 14 or later. Swift only: no Python service, no Electron, no third-party pa
 
 ## Set up
 
-**With the download:** open the DMG and drag Updraft onto Applications. The first time you open it, macOS says it
+**With the download:** open the DMG and drag Glidekin onto Applications. The first time you open it, macOS says it
 can't verify the app, because it isn't signed with a paid Apple Developer account. Click Done, then go to System
 Settings > Privacy & Security and click **Open Anyway**. Continue from step 3. Intel Macs are untested.
 
@@ -30,13 +32,13 @@ Settings > Privacy & Security and click **Open Anyway**. Continue from step 3. I
 1. **Tools.** If you don't have them: `xcode-select --install`. Full Xcode is not needed.
 2. **Build and open.** Building takes about a minute.
    ```sh
-   git clone https://github.com/j2747250-sketch/updraft.git
-   cd updraft
+   git clone https://github.com/j2747250-sketch/glidekin.git
+   cd glidekin
    scripts/build_app.sh --install
    ```
-   Or double-click `Install Updraft.command`. Either one puts Updraft in `~/Applications` and opens it. There is a paper plane in the menu bar.
+   Or double-click `Install Glidekin.command`. Either one puts Glidekin in `~/Applications` and opens it. Look for the two cursors in the menu bar.
 3. **Permissions.** The setup window asks for two. If Screen Recording still shows as off after you
-   allow it, press Restart Updraft.
+   allow it, press Restart Glidekin.
    - Accessibility: to click, type, read button names and notice your mouse.
    - Screen Recording: to see the screen while the bar is open.
 4. **Model.** In Settings, choose a preset, paste its API key and save. The key goes to your Keychain.
@@ -44,11 +46,11 @@ Settings > Privacy & Security and click **Open Anyway**. Continue from step 3. I
    Speech Recognition the first time.
 
 **Keep permissions across rebuilds.** macOS ties them to the app's signature. Once: Keychain Access >
-Certificate Assistant > Create a Certificate, name `Updraft Local`, type Code Signing. The build script
-finds it. Without it, remove and re-add Updraft in both permission lists after each rebuild.
+Certificate Assistant > Create a Certificate, name `Glidekin Local`, type Code Signing. The build script
+finds it. Without it, remove and re-add Glidekin in both permission lists after each rebuild.
 
 **If ⌃Space switches your keyboard language,** turn that off in System Settings > Keyboard > Keyboard
-Shortcuts > Input Sources, or open Updraft from the menu bar.
+Shortcuts > Input Sources, or open Glidekin from the menu bar.
 
 ## Use
 
@@ -81,13 +83,13 @@ Speech: Apple on-device (default) or OpenAI streaming. Languages such as `en-IN`
 ## Test and measure
 
 - `scripts/test.sh`: logic tests, including real HTTP streaming against a mock provider.
-- `swift run -c release updraft-bench --ttft 600 --chunk 15`: the engine against a **simulated** Mac and
+- `swift run -c release glidekin-bench --ttft 600 --chunk 15`: the engine against a **simulated** Mac and
   model. Use it to compare design changes, not to predict real speed.
 - **Diagnostics** in the menu bar, for real numbers:
   - *Run self-test* clicks 16 small targets on every display, counts exact and double hits, and measures
     mouse movement to control returned. No model needed.
   - After normal use it shows voice to action, first token, action success and task outcomes, with p50 and
-    p95. The log (`~/Library/Application Support/Updraft/metrics.jsonl`) holds timings and counts only.
+    p95. The log (`~/Library/Application Support/Glidekin/metrics.jsonl`) holds timings and counts only.
 
 See `docs/DESIGN.md` for how it works, the trade-offs and the known limits.
 

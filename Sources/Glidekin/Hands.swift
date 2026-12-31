@@ -1,6 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
-import UpdraftCore
+import GlidekinCore
 
 /// Moves, clicks and types. Every event goes through the permit, and every target is read again
 /// at the end of the cursor's flight, directly before the click.

@@ -9,7 +9,7 @@
  your mouse and keys ─► input tap ─► permit revoked ───────────────────────────────┘
 ```
 
-`UpdraftCore` holds every decision and has no AppKit, so it is tested without a screen. `Updraft` is the
+`GlidekinCore` holds every decision and has no AppKit, so it is tested without a screen. `Glidekin` is the
 thin native layer.
 
 ## Choices
@@ -35,7 +35,7 @@ is plugged in or out, the current task pauses.
 you touch the mouse nothing further is sent. The one exception releases a held drag at its starting point.
 Mouse-down and up are sent together, so nothing is left pressed.
 
-**A cursor of its own.** The orange cursor is drawn by Updraft and moves at your display's refresh rate.
+**A cursor of its own.** The orange cursor is drawn by Glidekin and moves at your display's refresh rate.
 Native buttons are pressed without moving your pointer. Other clicks borrow it for about 50 ms and put it
 back. *Limit:* macOS has one real pointer, so this is an illusion.
 
@@ -54,7 +54,7 @@ action on one unchanged target. Password fields are refused.
 
 ## How it differs from Skydive
 
-| | Skydive | Updraft |
+| | Skydive | Glidekin |
 |---|---|---|
 | Input to the model | continuous video and audio | one fresh frame per decision, plus the button list |
 | Knows you are talking to it | the model hears you | the model reads the words and can ignore them |
