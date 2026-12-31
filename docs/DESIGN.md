@@ -65,6 +65,19 @@ action on one unchanged target. Password fields are refused.
 
 Fast-moving content (games, live video) is where one frame per decision will show most.
 
+## Measured on a real Mac
+
+One MacBook Air with Apple silicon, one display, macOS 27.3, version 0.2.0, from the built-in self-test:
+
+| | median | 95% within | worst |
+|---|---|---|---|
+| Cursor flight plus click | 261 ms | 297 ms | |
+| Mouse moved to control returned (30 simulated movements) | 0.1 ms | 0.4 ms | 1.1 ms |
+
+All 14 reachable 16-point targets were hit exactly once, with no double clicks. The other two of the 16 were
+hidden under the Dock, a flaw in that version of the test. This is one run on one machine. Speed from speech to
+action depends on your model and is not included yet.
+
 ## Known limits
 
 - Confirmation is based on words and rules. An unlabelled icon that sends something can slip through unless

@@ -139,8 +139,10 @@ import GlidekinCore
             let w = NSWindow(contentRect: s.frame, styleMask: .borderless, backing: .buffered, defer: false)
             w.isReleasedWhenClosed = false; w.level = .floating; w.backgroundColor = NSColor.black.withAlphaComponent(0.75); w.isOpaque = false
             let v = NSView(frame: NSRect(origin: .zero, size: s.frame.size)); w.contentView = v
+            // The Dock and menu bar sit above this window, so a target under them would click the Dock instead.
+            let free = s.visibleFrame.offsetBy(dx: -s.frame.minX, dy: -s.frame.minY).insetBy(dx: 24, dy: 24)
             for r in 0..<4 { for c in 0..<4 {
-                let id = k * 100 + r * 4 + c, x = s.frame.width * (0.03 + 0.94 * Double(c) / 3), y = s.frame.height * (0.08 + 0.84 * Double(r) / 3)
+                let id = k * 100 + r * 4 + c, x = free.minX + free.width * Double(c) / 3, y = free.minY + free.height * Double(r) / 3
                 v.addSubview(Dot(id, NSRect(x: x - 8, y: y - 8, width: 16, height: 16)) { hits[$0, default: 0] += 1 })
                 targets.append((id, Pt(s.frame.minX + x, Geo.flipY(s.frame.minY + y, primaryHeight: H))))
             } }

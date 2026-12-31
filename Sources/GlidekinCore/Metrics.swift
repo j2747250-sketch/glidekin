@@ -59,7 +59,7 @@ public final class Metrics: @unchecked Sendable {
         let voice = t.filter { $0.source == "voice" }
         let acts = t.reduce(0) { $0 + $1.actions }, bad = t.reduce(0) { $0 + $1.failedActions }
         var out = [
-            row("voice to action (last word to effect)", voice.compactMap { $0.ms(.lastWord, .firstEffect) }),
+            row("voice to action (from last word)", voice.compactMap { $0.ms(.lastWord, .firstEffect) }),
             row("  waiting for end of speech", voice.compactMap { $0.ms(.lastWord, .submitted) }),
             row("request to first token", t.compactMap { $0.ms(.requestSent, .firstToken) }),
             row("first token to first effect", t.compactMap { $0.ms(.firstToken, .firstEffect) }),
