@@ -43,6 +43,11 @@ back. *Limit:* macOS has one real pointer, so this is an illusion.
 page cannot talk it out of asking. The model can add caution but not remove it. An approval covers one
 action on one unchanged target. Password fields are refused.
 
+**Hearing whole sentences.** While you talk, the sentence so far is re-read by Parakeet on the Mac about every
+quarter second. Nothing runs until you have stopped speaking and every spoken moment has been read, so "scroll" is
+never acted on while you are still saying "up". *Cost:* a 600 MB model. CI plays spoken commands through this path
+on every change.
+
 ## Privacy
 
 - The screen is captured only while the bar is open; the microphone only while its light is on.

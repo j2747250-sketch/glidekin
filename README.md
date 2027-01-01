@@ -5,7 +5,7 @@
 A Mac assistant you talk or type to. It sees the screen, uses its own cursor and keyboard, draws on
 the screen to show you things, and lets go the moment you touch the mouse.
 
-macOS 14 or later. Swift only: no Python service, no Electron, no third-party packages. MIT licensed.
+macOS 14 or later. Swift only: no Python service, no Electron. One dependency, FluidAudio, for speech. MIT licensed.
 
 **[Download for Mac](https://github.com/j2747250-sketch/glidekin/releases/latest/download/Glidekin.dmg)** (macOS 14 or later)
 
@@ -42,8 +42,8 @@ Settings > Privacy & Security and click **Open Anyway**. Continue from step 3. I
    - Accessibility: to click, type, read button names and notice your mouse.
    - Screen Recording: to see the screen while the bar is open.
 4. **Model.** In Settings, choose a preset, paste its API key and save. The key goes to your Keychain.
-5. **Voice.** Press the microphone, or ⌘D while the bar has the keyboard. macOS asks for Microphone and
-   Speech Recognition the first time.
+5. **Voice.** Press the microphone, or ⌘D while the bar has the keyboard. macOS asks for Microphone
+   the first time, and Glidekin asks to download its voice model.
 
 **Keep permissions across rebuilds.** macOS ties them to the app's signature. Once: Keychain Access >
 Certificate Assistant > Create a Certificate, name `Glidekin Local`, type Code Signing. The build script
@@ -78,7 +78,13 @@ select all, new tab, press enter/escape/tab, clear.
 | DeepInfra | API: Chat Completions. Address: `https://api.deepinfra.com/v1/openai`. DeepSeek V4.1 Flash 1214 works well and costs far less than the default |
 | Ollama, LM Studio | nothing leaves the Mac. Small local models are noticeably less reliable |
 
-Speech: Apple on-device (default) or OpenAI streaming. Languages such as `en-IN` or `hi-IN` go in Settings.
+Speech, chosen under Settings > Voice:
+
+- **Parakeet Ultra** (default) runs on your Mac. English and 24 other European languages. The first time you turn on the
+  microphone it asks to download the model, about 600 MB, once. A Parakeet model already in the shared FluidAudio
+  folder is reused. Needs Apple silicon.
+- **Apple**, on this Mac. Used automatically for languages Parakeet doesn't cover, such as `hi-IN`.
+- **OpenAI** streaming, which sends your voice to OpenAI.
 
 ## Test and measure
 
@@ -100,4 +106,4 @@ response, include the text from **Diagnostics**: it holds timings and counts onl
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Speech uses FluidAudio and the Parakeet Ultra model; see [credits](THIRD_PARTY_LICENSES.txt).

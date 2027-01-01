@@ -9,7 +9,7 @@ swift build "${FLAGS[@]}" --product Glidekin
 BIN="$(swift build "${FLAGS[@]}" --show-bin-path)/Glidekin"
 APP="build/Glidekin.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp Resources/AppIcon.icns "$APP/Contents/Resources/"
+cp Resources/AppIcon.icns LICENSE THIRD_PARTY_LICENSES.txt "$APP/Contents/Resources/"
 cp "$BIN" "$APP/Contents/MacOS/Glidekin"
 cat > "$APP/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>

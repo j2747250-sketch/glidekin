@@ -1,4 +1,8 @@
-**Updraft is now Glidekin**, with its own icon. Your settings and API key come across the first time you open it. If macOS asks to use a saved key, choose Allow. You can then delete Updraft.
+**Voice now works far better.** Glidekin uses Parakeet Ultra, a speech model that runs on your Mac. The first time you turn on the microphone it asks to download the model (about 600 MB, once).
+
+- Words appear as you speak, and it waits for you to finish instead of acting on half a sentence.
+- If Apple's speech recognition hears you but returns nothing, Glidekin says so instead of staying silent.
+- The self-test keeps clear of the Dock.
 
 ## Install
 
