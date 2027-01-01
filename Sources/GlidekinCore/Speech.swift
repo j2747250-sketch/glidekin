@@ -36,9 +36,11 @@ public struct Endpointer {
     }
 
     /// Call every ~30 ms. `isCommand` says the text already matches a local instant command.
-    public mutating func tick(at now: Double, isCommand: (String) -> Bool) -> Signal {
+    public mutating func tick(at now: Double, stillTalking: Bool = false, isCommand: (String) -> Bool) -> Signal {
         guard !text.isEmpty else { return .none }
         let quiet = now - changedAt
+        // Never cut in mid-sentence; but steady noise must not hold a finished one hostage either.
+        if stillTalking, quiet < 4 { return .none }
         let last = ScreenSnapshot.norm(text).split(separator: " ").last.map(String.init) ?? ""
         let command = isCommand(text)
         let need = command ? timing.command : Self.danglers.contains(last) ? timing.dangling : timing.sentence

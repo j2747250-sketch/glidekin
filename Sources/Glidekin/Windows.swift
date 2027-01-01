@@ -78,9 +78,11 @@ import GlidekinCore
                 Text("Saves up to half a second. Uses extra tokens when you keep talking.").font(.caption).foregroundStyle(.secondary)
             }.formStyle(.grouped).tabItem { Label("Model", systemImage: "cpu") }
             Form {
-                Picker("Speech recognition", selection: $f.s.speech) { Text("Apple, on this Mac").tag(SpeechKind.apple); Text("OpenAI, streaming").tag(SpeechKind.openAI) }
+                Picker("Speech recognition", selection: $f.s.speech) { Text("Parakeet, on this Mac").tag(SpeechKind.parakeet); Text("Apple, on this Mac").tag(SpeechKind.apple); Text("OpenAI, streaming").tag(SpeechKind.openAI) }
                 TextField("Language", text: $f.s.language, prompt: Text("en-IN, hi-IN, en-US"))
-                if s.speech == .apple { Toggle("Allow Apple’s servers when this language isn’t available on the Mac", isOn: $f.s.allowAppleCloudSpeech) }
+                if s.speech == .parakeet {
+                    Text(ParakeetSupport.covers(s.language) ? "English and 24 other European languages. Uses a model of about 600 MB, downloaded once." : "Parakeet doesn’t cover this language, so Apple’s recogniser will be used.").font(.caption).foregroundStyle(.secondary)
+                } else if s.speech == .apple { Toggle("Allow Apple’s servers when this language isn’t available on the Mac", isOn: $f.s.allowAppleCloudSpeech) }
                 else { TextField("Speech model", text: $f.s.speechModel); SecureField("OpenAI key", text: $f.speechKey) }
                 Toggle("Speak replies aloud", isOn: $f.s.speakReplies)
             }.formStyle(.grouped).tabItem { Label("Voice", systemImage: "waveform") }

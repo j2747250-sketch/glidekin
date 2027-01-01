@@ -91,6 +91,12 @@ await check("a correction freezes motion on its first word") {
     var e = Endpointer(); equal(e.update("no", at: 0), .hold("no")); equal(e.update("no the other one", at: 0.2), .none)
     var f = Endpointer(); equal(f.update("notes please", at: 0), .none)
 }
+await check("doesn't act on half a command while you are still talking") {
+    var e = Endpointer(); _ = e.update("scroll", at: 0)
+    for t in stride(from: 0.1, to: 1.5, by: 0.1) { equal(e.tick(at: t, stillTalking: true, isCommand: { local($0) != nil }), .none) }
+    _ = e.update("scroll up", at: 1.5); equal(e.tick(at: 1.9, isCommand: { local($0) != nil }), .final("scroll up"))
+    var n = Endpointer(); _ = n.update("scroll up", at: 0); equal(n.tick(at: 4.1, stillTalking: true, isCommand: { _ in true }), .final("scroll up"))
+}
 await check("never stuck: text always finalises, even with punctuation-only updates") {
     var e = Endpointer(); _ = e.update("open the file", at: 0); _ = e.update("Open the file.", at: 0.5)
     if case .final = e.tick(at: 0.65, isCommand: { _ in false }) {} else { expect(false) }

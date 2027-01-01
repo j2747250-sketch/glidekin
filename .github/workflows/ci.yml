@@ -11,6 +11,10 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          swift --version; sw_vers
       - run: scripts/test.sh
       - run: GLIDEKIN_ARCHS="arm64 x86_64" scripts/build_app.sh
       - run: lipo -info build/Glidekin.app/Contents/MacOS/Glidekin
@@ -20,6 +24,14 @@ jobs:
           mkdir -p build/report
           build/Glidekin.app/Contents/MacOS/Glidekin --smoke "$PWD/build/report"
           grep "smoke ok" build/report/glidekin-smoke.txt
+      - name: Understands real speech
+        timeout-minutes: 15
+        run: |
+          say -v Samantha -o /tmp/s.aiff "[[slnc 700]] Open Notes and write a shopping list with milk, eggs and bread. [[slnc 2500]] Scroll down. [[slnc 2500]] Show me where the search button is."
+          afconvert -f WAVE -d LEI16@48000 -c 1 /tmp/s.aiff /tmp/s.wav
+          build/Glidekin.app/Contents/MacOS/Glidekin --speech-test /tmp/s.wav /tmp/speech.txt || { cat /tmp/speech.txt; exit 1; }
+          grep FINAL /tmp/speech.txt | tr 'A-Z' 'a-z' > /tmp/finals.txt; cat /tmp/finals.txt
+          grep -q 'notes.*milk.*bread' /tmp/finals.txt; grep -q 'scroll down' /tmp/finals.txt; grep -q 'search button' /tmp/finals.txt
       - run: scripts/make_dmg.sh
       - uses: actions/upload-artifact@v4
         with:

@@ -22,6 +22,7 @@ import GlidekinCore
     private var panel: BarPanel!, item: NSStatusItem!, windows: [String: NSWindow] = [:]
     private var ear = Endpointer(), ticker: Timer?, hotKey: EventHotKeyRef?
     private let mouth = AVSpeechSynthesizer()
+    private var ownQuestion: ((Bool) -> Void)?, preparing = false
     private var resizer: AnyCancellable?, fitQueued = false
     private var settings: Config { settingsBox.value }
 
@@ -35,6 +36,12 @@ import GlidekinCore
         screen.blocked = { box.value.blockedApps }; capture.blocked = { box.value.blockedApps }
         hands.pace = { box.value.pace.factor }; hands.usePress = { box.value.preferAccessibilityPress }
         hands.policy = { SafetyPolicy(level: box.value.safety, blockedApps: box.value.blockedApps) }
+
+        // Parakeet replaced Apple's recogniser as the default in 0.3; move existing setups over once.
+        if !CommandLine.arguments.contains("--smoke"), !UserDefaults.standard.bool(forKey: "parakeetDefault") {
+            UserDefaults.standard.set(true, forKey: "parakeetDefault")
+            if settings.speech == .apple { settingsBox.value.speech = .parakeet; UserDefaults.standard.set(try? settings.encoded(), forKey: "settings") }
+        }
 
         // One ordered queue from the agent to the interface; separate tasks could arrive shuffled.
         let (events, push) = AsyncStream<AgentEvent>.makeStream()
@@ -96,7 +103,7 @@ import GlidekinCore
         bar.mic = { [weak self] in guard let self else { return }; self.bar.listening ? self.stopListening() : self.listen() }
         bar.close = { [weak self] in self?.close() }
         bar.settings = { [weak self] in self?.openSettings() }
-        bar.answer = { [weak self] y in guard let self else { return }; Task { await self.agent.answerConfirm(y) } }
+        bar.answer = { [weak self] y in guard let self else { return }; if let f = self.ownQuestion { self.ownQuestion = nil; self.bar.confirm = nil; f(y); return }; Task { await self.agent.answerConfirm(y) } }
         // Any visible change may alter the bar's height.
         // Not `objectWillChange.values`: that publisher ignores back-pressure and the async bridge traps on it.
         resizer = bar.objectWillChange.sink { [weak self] _ in
@@ -189,7 +196,26 @@ import GlidekinCore
 
     private func listen() {
         Task {
-            if let p = await Voice.authorize(apple: settings.speech == .apple) { say(p, problem: true); return }
+            guard !preparing else { return }
+            let parakeet = settings.speech == .parakeet && ParakeetSupport.covers(settings.language)
+            if let p = await Voice.authorize(apple: settings.speech != .openAI && !parakeet) { say(p, problem: true); return }
+            if parakeet, await !ParakeetSupport.isReady() {
+                if !ParakeetSupport.isInstalled(settings.language) {
+                    let yes = await withCheckedContinuation { c in
+                        ownQuestion = { c.resume(returning: $0) }
+                        bar.confirm = ConfirmRequest(id: -1, text: "Voice needs a speech model that runs on your Mac. It’s a one-time download of about 600 MB. Download it now?")
+                    }
+                    guard yes else { say("Voice is off. To use Apple’s speech recognition instead, open Settings > Voice."); return }
+                }
+                preparing = true; defer { preparing = false }
+                say("Getting voice ready. The first time can take a few minutes.")
+                do {
+                    try await ParakeetSupport.load(settings.language) { [weak self] f in
+                        DispatchQueue.main.async { guard let self, self.preparing, f < 1 else { return }; self.bar.caption = "Getting voice ready: \(Int(f * 100))%" }
+                    }
+                } catch { say("The voice model couldn’t be set up: \(error.localizedDescription)", problem: true); return }
+                say("")
+            }
             do {
                 try voice.start(settings, key: Keychain.get("api.openai.com"), vocabulary: ["Glidekin"] + apps.names)
                 bar.listening = true; bar.isProblem = false; ear.reset()
@@ -204,7 +230,7 @@ import GlidekinCore
     private func tick() {
         let last = ear.lastChange
         let snap = screen.last?.snap
-        let signal = ear.tick(at: ControlGate.now()) { [apps] in LocalIntents.match($0, snapshot: snap, isApp: { apps.find($0) != nil }) != nil }
+        let signal = ear.tick(at: ControlGate.now(), stillTalking: voice.stillTalking) { [apps] in LocalIntents.match($0, snapshot: snap, isApp: { apps.find($0) != nil }) != nil }
         switch signal {
         case .speculate(let t): if bar.state == .idle || bar.state == .waitingForAnswer { Task { await agent.speculate(t) } }
         case .final(let t): bar.hearing = ""; voice.nextUtterance(); request(t, voice: true, lastWord: last)
@@ -235,6 +261,8 @@ import GlidekinCore
     private func open(typing: Bool) {
         panel.show(typing: typing)
         planner?.warmUp()
+        let s = settings
+        if s.speech == .parakeet, ParakeetSupport.covers(s.language), ParakeetSupport.isInstalled(s.language) { Task.detached { try? await ParakeetSupport.load(s.language) } }
         capture.onProblem = { [weak self] t in DispatchQueue.main.async { self?.say(t, problem: true) } }
         Task { do { try await capture.start() } catch { say("Glidekin can’t see the screen. Allow Screen Recording, then restart Glidekin.", problem: true) } }
     }

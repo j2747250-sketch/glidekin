@@ -29,7 +29,7 @@ public struct ProviderConfig: Codable, Equatable, Sendable {
     }
 }
 
-public enum SpeechKind: String, Codable, Sendable, CaseIterable { case apple, openAI }
+public enum SpeechKind: String, Codable, Sendable, CaseIterable { case parakeet, apple, openAI }
 public enum Pace: String, Codable, Sendable, CaseIterable {
     case fast, natural, deliberate
     public var factor: Double { self == .fast ? 0.55 : self == .natural ? 1 : 2 }
@@ -37,7 +37,7 @@ public enum Pace: String, Codable, Sendable, CaseIterable {
 
 public struct Config: Codable, Equatable, Sendable {
     public var provider = ProviderConfig.presets[0].config
-    public var speech = SpeechKind.apple
+    public var speech = SpeechKind.parakeet
     public var speechModel = "gpt-live-transcribe"
     public var language = "en-IN"
     public var allowAppleCloudSpeech = false

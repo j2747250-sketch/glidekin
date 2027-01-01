@@ -4,11 +4,15 @@ import GlidekinCore
 
 protocol SpeechEngine: AnyObject {
     func start() throws
-    func feed(_ b: AVAudioPCMBuffer, loud: Bool)
+    /// `voiced`: this very moment sounds like speech. `loud`: it did within the last second.
+    func feed(_ b: AVAudioPCMBuffer, loud: Bool, voiced: Bool)
+    /// False while spoken audio is still waiting to be turned into words.
+    var caughtUp: Bool { get }
     /// The sentence is over; forget it and be ready for the next one without losing audio.
     func nextUtterance()
     func stop()
 }
+extension SpeechEngine { var caughtUp: Bool { true } }
 struct SpeechProblem: Error, LocalizedError { var errorDescription: String?; init(_ s: String) { errorDescription = s } }
 
 /// Microphone capture with continuous partial transcripts. Audio is streamed to the recogniser and dropped.
@@ -16,7 +20,7 @@ final class Voice: @unchecked Sendable {
     private let audio = AVAudioEngine()
     private var engine: SpeechEngine?
     private let q = DispatchQueue(label: "glidekin.voice", qos: .userInteractive)
-    private var floorLevel: Float = 0.004, loudUntil = 0.0, observer: NSObjectProtocol?, on = false
+    private var floorLevel: Float = 0.004, loudUntil = 0.0, voicedAt = 0.0, observer: NSObjectProtocol?, on = false
     var onPartial: @Sendable (String) -> Void = { _ in }
     var onLevel: @Sendable (Double) -> Void = { _ in }
     var onProblem: @Sendable (String) -> Void = { _ in }
@@ -32,11 +36,7 @@ final class Voice: @unchecked Sendable {
 
     func start(_ s: Config, key: String, vocabulary: [String]) throws {
         stop()
-        let e: SpeechEngine = s.speech == .apple
-            ? try AppleSpeech(language: s.language, allowCloud: s.allowAppleCloudSpeech, vocabulary: vocabulary, onPartial: { [weak self] in self?.onPartial($0) }, onProblem: { [weak self] in self?.onProblem($0) })
-            : try OpenAISpeech(key: key, model: s.speechModel, language: s.language, onPartial: { [weak self] in self?.onPartial($0) }, onProblem: { [weak self] in self?.onProblem($0) })
-        try e.start()
-        q.sync { engine = e }
+        try use(s, key: key, vocabulary: vocabulary)
         // Echo cancellation matters only when we talk back; it also changes how other apps sound.
         if audio.inputNode.isVoiceProcessingEnabled != s.speakReplies { try? audio.inputNode.setVoiceProcessingEnabled(s.speakReplies) }
         try tap()
@@ -47,6 +47,38 @@ final class Voice: @unchecked Sendable {
                 do { try self.tap() } catch { self.onProblem("The microphone changed and couldn’t restart.") } }
         }
     }
+
+    private func use(_ s: Config, key: String, vocabulary: [String]) throws {
+        let heard: (String) -> Void = { [weak self] in self?.onPartial($0) }, trouble: (String) -> Void = { [weak self] in self?.onProblem($0) }
+        let e: SpeechEngine
+        switch s.speech {
+        case .parakeet where ParakeetSupport.covers(s.language): e = ParakeetSupport.engine(onPartial: heard, onProblem: trouble)!
+        case .openAI: e = try OpenAISpeech(key: key, model: s.speechModel, language: s.language, onPartial: heard, onProblem: trouble)
+        default: e = try AppleSpeech(language: s.language, allowCloud: s.allowAppleCloudSpeech, vocabulary: vocabulary, onPartial: heard, onProblem: trouble)
+        }
+        try e.start()
+        q.sync { engine = e }
+    }
+
+    /// Plays a recording through the same path as the microphone. Used by the automatic speech test.
+    func play(_ url: URL, _ s: Config) throws -> Double {
+        try use(s, key: "", vocabulary: [])
+        let f = try AVAudioFile(forReading: url), rate = f.processingFormat.sampleRate
+        Thread.detachNewThread { [self] in
+            let t0 = ControlGate.now(); var sent = 0.0
+            while let b = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: 1024), (try? f.read(into: b, frameCount: 1024)) != nil, b.frameLength > 0 {
+                take(b); sent += Double(b.frameLength) / rate
+                Thread.sleep(forTimeInterval: max(0, t0 + sent - ControlGate.now()))
+            }
+            while let b = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: 1024) {      // silence afterwards, like a quiet room
+                b.frameLength = 1024; take(b); Thread.sleep(forTimeInterval: 1024 / rate)
+            }
+        }
+        return Double(f.length) / rate
+    }
+
+    /// You are mid-word, or something you said is still being worked out.
+    var stillTalking: Bool { q.sync { engine != nil && (ControlGate.now() - voicedAt < 0.25 || engine?.caughtUp == false) } }
 
     private func tap() throws {
         audio.stop(); audio.inputNode.removeTap(onBus: 0)
@@ -65,9 +97,10 @@ final class Voice: @unchecked Sendable {
             // Follow the room's noise: drop quickly to a quieter floor, rise to a louder one slowly.
             floorLevel = rms < floorLevel ? floorLevel * 0.8 + rms * 0.2 : floorLevel * 0.998 + rms * 0.002
             let now = ControlGate.now()
-            if rms > max(floorLevel * 2.6, 0.004) { loudUntil = now + 0.9 }
+            let voiced = rms > max(floorLevel * 2.6, 0.004)
+            if voiced { loudUntil = now + 0.9; voicedAt = now }
             onLevel(Double(min(1, max(0, (rms - floorLevel) * 14))))
-            engine?.feed(b, loud: now < loudUntil)
+            engine?.feed(b, loud: now < loudUntil, voiced: voiced)
         }
     }
     func nextUtterance() { q.async { self.engine?.nextUtterance() } }
@@ -84,7 +117,7 @@ final class AppleSpeech: SpeechEngine, @unchecked Sendable {
     private let rec: SFSpeechRecognizer, onDevice: Bool, words: [String]
     private let onPartial: (String) -> Void, onProblem: (String) -> Void
     private var request: SFSpeechAudioBufferRecognitionRequest?, task: SFSpeechRecognitionTask?
-    private var generation = 0, startedAt = 0.0, heardAt = 0.0, loudSince: Double?, failures: [Double] = [], hasText = false
+    private var generation = 0, startedAt = 0.0, heardAt = 0.0, loudSince: Double?, failures: [Double] = [], hasText = false, deafRuns = 0, lastError = ""
     private let lock = NSRecursiveLock()
 
     init(language: String, allowCloud: Bool, vocabulary: [String], onPartial: @escaping (String) -> Void, onProblem: @escaping (String) -> Void) throws {
@@ -115,7 +148,8 @@ final class AppleSpeech: SpeechEngine, @unchecked Sendable {
             guard let self else { return }
             self.lock.lock(); defer { self.lock.unlock() }
             guard g == self.generation else { return }              // late words from the previous sentence
-            if let t = res?.bestTranscription.formattedString, !t.isEmpty { self.heardAt = ControlGate.now(); self.hasText = true; self.loudSince = nil; self.onPartial(t) }
+            if let t = res?.bestTranscription.formattedString, !t.isEmpty { self.heardAt = ControlGate.now(); self.hasText = true; self.deafRuns = 0; self.loudSince = nil; self.onPartial(t) }
+            if let err { self.lastError = err.localizedDescription }
             if err != nil || res?.isFinal == true { self.ended(failed: err != nil) }
         }
     }
@@ -128,15 +162,19 @@ final class AppleSpeech: SpeechEngine, @unchecked Sendable {
         DispatchQueue.global().asyncAfter(deadline: .now() + (failures.isEmpty ? 0 : 0.4)) { [weak self] in
             guard let self else { return }; self.lock.lock(); let same = g == self.generation; self.lock.unlock(); if same { self.begin() } }
     }
-    func feed(_ b: AVAudioPCMBuffer, loud: Bool) {
+    func feed(_ b: AVAudioPCMBuffer, loud: Bool, voiced: Bool) {
         lock.lock(); request?.append(b)
         let now = ControlGate.now()
         // Watchdog against "stuck listening": you are clearly talking but no words are arriving.
         if loud { loudSince = loudSince ?? now } else { loudSince = nil }
         let deaf = loudSince.map { now - max($0, heardAt) > 5 } ?? false
         let old = now - startedAt > 50 && !hasText && !loud
+        if deaf { deafRuns += 1 }
+        let hopeless = deafRuns >= 2, why = lastError
         lock.unlock()
-        if deaf || old { begin() }
+        // Hearing you but producing nothing is a fault to report, not a state to sit in.
+        if hopeless { stop(); onProblem("I can hear you, but Apple’s speech recognition isn’t returning any words." + (why.isEmpty ? "" : " It says: \(why)") + " Choose Parakeet under Settings > Voice.") }
+        else if deaf || old { begin() }
     }
     func nextUtterance() { begin() }
     func stop() { lock.lock(); generation += 1; request?.endAudio(); task?.cancel(); request = nil; task = nil; lock.unlock() }
@@ -220,7 +258,7 @@ final class OpenAISpeech: SpeechEngine, @unchecked Sendable {
         guard err == nil, o.frameLength > 0, let p = o.int16ChannelData?[0] else { return nil }
         return Data(bytes: p, count: Int(o.frameLength) * 2)
     }
-    func feed(_ b: AVAudioPCMBuffer, loud: Bool) {
+    func feed(_ b: AVAudioPCMBuffer, loud: Bool, voiced: Bool) {
         lock.lock(); defer { lock.unlock() }
         guard let d = pcm(b) else { return }
         if loud {
