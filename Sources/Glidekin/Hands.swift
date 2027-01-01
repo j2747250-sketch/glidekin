@@ -299,13 +299,13 @@ final class AppIndex: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         let q = Self.norm(n)
         if let a = apps[q] { return a }
-        func only(_ test: (String, App) -> Bool) -> App? {
+        func only(_ test: ([String: App].Element) -> Bool) -> App? {
             let hits = Dictionary(apps.filter(test).map { ($0.value.bundleID, $0.value) }, uniquingKeysWith: { a, _ in a })
             return hits.count == 1 ? hits.first!.value : nil
         }
-        if q.count >= 4, let a = only({ $0.0.hasPrefix(q) }) { return a }
+        if q.count >= 4, let a = only({ $0.key.hasPrefix(q) }) { return a }
         // "Edge" for Microsoft Edge: a whole word of exactly one app's name.
-        return q.count >= 3 ? only { $0.1.name.split(separator: " ").contains { Self.norm(String($0)) == q } } : nil
+        return q.count >= 3 ? only { e in e.value.name.split(separator: " ").contains { Self.norm(String($0)) == q } } : nil
     }
     var names: [String] { lock.lock(); defer { lock.unlock() }; return Array(Set(apps.values.map(\.name))) }
 }
