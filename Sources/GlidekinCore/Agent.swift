@@ -371,7 +371,9 @@ public actor Agent {
             }
         }
         try permit.check()
-        set(.acting); emit(.action(p.summary))
+        var shown = p
+        if shown.label.isEmpty { shown.label = String((target?.element?.label ?? "").prefix(60)) }      // never show an internal id
+        set(.acting); emit(.action(shown.summary))
         let r = try await hands.perform(p, target: target, end: end, permit: permit)
         try permit.check()
         if r == .ok { trace?.mark(.firstEffect) }

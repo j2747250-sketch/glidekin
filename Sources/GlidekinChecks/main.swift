@@ -162,6 +162,10 @@ await check("runs a batch once, in order") {
     await r.agent.submit("new note with 7", voice: false)
     expect(await r.ev.wait(isDone)); equal(r.mac.log, ["Click e1@140,115", "Type “7”"]); equal(r.metrics.traces.first?.outcome, "done")
 }
+await check("the bar names the button, not its internal id") {
+    let r = rig([#"{"do":"click","id":"e1"}"# + done]); await r.agent.submit("go", voice: false)
+    let ok = await r.ev.wait(isDone); expect(ok); expect(r.ev.all.contains(.action("Click “New Note”")))
+}
 await check("acts on the first object while the model is still writing") {
     let m = SimModel([#"{"do":"click","id":"e1"}{"do":"say","text":"\#(String(repeating: "x", count: 600))"}"# + done]); m.perChunk = 0.005
     let r = rig(m); await r.agent.submit("go", voice: false); expect(await r.ev.wait(isDone))
