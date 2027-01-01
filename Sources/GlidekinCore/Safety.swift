@@ -55,7 +55,7 @@ public struct SafetyPolicy: Sendable {
             // Judge what is really there as well as what the model says is there.
             if role != "text", role != "field", Self.isRiskyLabel(live) || Self.isRiskyLabel(p.label) { verdict = .confirm("\(p.summary) in \(s.app)") }
             else { verdict = .allow }
-        case .type(let text, let into):
+        case .type(let text, let into, _):
             let field = into == nil ? focused : target?.element
             if field?.secure == true { return .deny("I don't type into password fields") }
             if Self.terminals.contains(s.bundleID), text.contains(where: \.isNewline) { verdict = .confirm("Run in \(s.app): \(text.prefix(120))") }

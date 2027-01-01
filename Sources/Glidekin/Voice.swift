@@ -52,7 +52,7 @@ final class Voice: @unchecked Sendable {
         let heard: (String) -> Void = { [weak self] in self?.onPartial($0) }, trouble: (String) -> Void = { [weak self] in self?.onProblem($0) }
         let e: SpeechEngine
         switch s.speech {
-        case .parakeet where ParakeetSupport.covers(s.language): e = ParakeetSupport.engine(onPartial: heard, onProblem: trouble)!
+        case .parakeet where ParakeetSupport.covers(s.language): e = ParakeetSupport.engine(s.language, onPartial: heard, onProblem: trouble)!
         case .openAI: e = try OpenAISpeech(key: key, model: s.speechModel, language: s.language, onPartial: heard, onProblem: trouble)
         default: e = try AppleSpeech(language: s.language, allowCloud: s.allowAppleCloudSpeech, vocabulary: vocabulary, onPartial: heard, onProblem: trouble)
         }

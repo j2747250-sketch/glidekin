@@ -1,5 +1,10 @@
-- Glidekin's orange cursor and drawings now show up in your screen recordings.
-- "Open Edge" works at once without asking the model, like other apps known by one word of their name.
+- Voice no longer writes English speech in Russian or Greek letters, and replies stay in the language you chose in Settings.
+- It replaces what's in a search box instead of adding to the end of it ("New YorkNew York").
+
+From 0.3.1:
+
+- Glidekin's orange cursor and drawings show up in your screen recordings.
+- "Open Edge" opens at once without asking the model, like other apps known by one word of their name.
 
 New since 0.3: voice uses Parakeet Ultra, a speech model that runs on your Mac. The first time you turn on the microphone it asks to download the model (about 600 MB, once).
 

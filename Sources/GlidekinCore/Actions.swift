@@ -9,7 +9,7 @@ public enum MarkKind: String, Sendable { case point, box, arrow }
 
 public enum AgentAction: Equatable, Sendable {
     case click(Target, right: Bool, count: Int)
-    case type(String, into: Target?)
+    case type(String, into: Target?, replace: Bool = false)
     case key(String)
     case scroll(dx: Double, dy: Double, at: Target?)
     case drag(from: Target, to: Target)
@@ -37,7 +37,7 @@ public enum AgentAction: Equatable, Sendable {
     public var target: Target? {
         switch self {
         case .click(let t, _, _), .mark(_, let t, _): return t
-        case .type(_, let t), .scroll(_, _, let t): return t
+        case .type(_, let t, _), .scroll(_, _, let t): return t
         case .drag(let f, _): return f
         default: return nil
         }
@@ -60,7 +60,7 @@ public struct ParsedAction: Equatable, Sendable {
         }
         switch action {
         case .click(let x, let r, let n): return (r ? "Right-click " : n == 2 ? "Double-click " : n == 3 ? "Triple-click " : "Click ") + t(x)
-        case .type(let s, _): return "Type “\(s.prefix(60))\(s.count > 60 ? "…" : "")”"
+        case .type(let s, _, _): return "Type “\(s.prefix(60))\(s.count > 60 ? "…" : "")”"
         case .key(let k): return "Press \(k)"
         case .scroll(let dx, let dy, _): return abs(dy) >= abs(dx) ? (dy > 0 ? "Scroll down" : "Scroll up") : (dx > 0 ? "Scroll right" : "Scroll left")
         case .drag: return "Drag \(label)"
@@ -138,7 +138,9 @@ public enum ActionParser {
             return made(.click(t, right: verb == "right_click", count: n))
         case "type":
             guard let s = o["text"] as? String, !s.isEmpty else { throw ActionError("type needs text") }
-            return made(.type(s, into: try target()))
+            let into = try target(), replace = (o["replace"] as? Bool) ?? false
+            if replace { guard case .element = into else { throw ActionError("replace needs the id of a text field") } }
+            return made(.type(s, into: into, replace: replace))
         case "key":
             let k = str("keys").lowercased().replacingOccurrences(of: " ", with: "")
             guard KeyCombo(k) != nil else { throw ActionError("unknown key combination \"\(k)\"") }

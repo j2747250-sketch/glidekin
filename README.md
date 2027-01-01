@@ -11,6 +11,10 @@ macOS 14 or later. Swift only: no Python service, no Electron. One dependency, F
 
 **[Website, with a demo you can try](https://j2747250-sketch.github.io/glidekin/)**
 
+[<img src="docs/images/demo.jpg" width="720" alt="Watch the demo: Glidekin opening Street View on the Brooklyn Bridge from a spoken command">](https://j2747250-sketch.github.io/glidekin/#video)
+
+**[Watch the 48-second demo](https://j2747250-sketch.github.io/glidekin/#video)**: a real recording, with waits shortened.
+
 <p>
 <img src="docs/images/glidekin-working.png" width="480" alt="The floating bar showing the current action and a three-step plan">
 <img src="docs/images/glidekin-confirm.png" width="480" alt="The floating bar asking whether to allow clicking Send in Mail">

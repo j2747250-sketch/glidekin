@@ -37,7 +37,7 @@ public enum AgentEvent: Equatable, Sendable {
 public actor Agent {
     public struct Options: Sendable {
         public var maxRounds = 40, confirmTimeout = 60.0, images = ProviderConfig.Images.always
-        public var policy = SafetyPolicy(), speculative = true, voiceCanConfirm = true
+        public var policy = SafetyPolicy(), speculative = true, voiceCanConfirm = true, language = "en-US"
         public init() {}
     }
 
@@ -83,7 +83,7 @@ public actor Agent {
         guard options.speculative, state == .idle || state == .waitingForAnswer, guess == nil else { return }
         guard let obs = try? await screen.observe(display: nil, image: options.images == .always, after: nil) else { return }
         guard state == .idle || state == .waitingForAnswer, guess == nil else { return }
-        let s = model.stream(ModelRequest(system: Prompt.system, user: Prompt.user(history: history + ["USER: \(words)"], goal: words, observation: obs), images: obs.images))
+        let s = model.stream(ModelRequest(system: Prompt.system, user: Prompt.user(history: history + ["USER: \(words)"], goal: words, observation: obs, language: options.language), images: obs.images))
         guess = Guess(words: ScreenSnapshot.norm(words), observation: obs, stream: s, sentAt: ControlGate.now())
     }
     private func dropGuess() { guess?.stream.cancel(); guess = nil }
@@ -240,7 +240,7 @@ public actor Agent {
             } else {
                 obs = try await screen.observe(display: wantDisplay, image: wantImage, after: lastActionAt)
                 try permit.check()
-                stream = model.stream(ModelRequest(system: Prompt.system, user: Prompt.user(history: history, goal: goal, observation: obs), images: obs.images))
+                stream = model.stream(ModelRequest(system: Prompt.system, user: Prompt.user(history: history, goal: goal, observation: obs, language: options.language), images: obs.images))
                 trace?.mark(.requestSent)
             }
             defer { stream.cancel() }

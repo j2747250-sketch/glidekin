@@ -36,12 +36,20 @@ final class Hands: Actuating, @unchecked Sendable {
         case .click(let t, let right, let count):
             guard let target else { return .stale }
             return try await click(t, target, right: right, count: count, permit)
-        case .type(let text, let into):
+        case .type(let text, let into, let replace):
             if let into, let target {
                 if case .element(let id) = into, target.element?.role == "field", await ax.focus(id) { try await travel(to: target.point, permit) }
                 else { let r = try await click(into, target, right: false, count: 1, permit); if r != .ok { return r } }
                 try await permit.sleep(0.05)
-                if await liveContext().focused?.secure == true { return .failed("that is a password field") }
+                let now = await liveContext().focused
+                if now?.secure == true { return .failed("that is a password field") }
+                if replace {
+                    // Select-all anywhere but in a text field would hit the whole page or document.
+                    guard now?.role == "field", let a = Self.code("a") else { return .failed("the text field did not take focus, so nothing was replaced") }
+                    await letGoOfKeyboard()
+                    try permit.post { self.tap(a, Self.flags(["cmd"])) }
+                    try await permit.sleep(0.05)
+                }
             }
             return try await type(text, permit)
         case .key(let k):

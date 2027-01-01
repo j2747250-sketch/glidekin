@@ -87,6 +87,7 @@ import GlidekinCore
     private func makePlanner() -> HTTPPlanner { let p = HTTPPlanner(config: settings.provider, key: Keychain.get(host)); planner = p; return p }
     private func options() -> Agent.Options {
         var o = Agent.Options(); o.images = settings.provider.images; o.speculative = settings.speculativeStart; o.voiceCanConfirm = settings.voiceCanConfirm
+        o.language = settings.language
         o.policy = SafetyPolicy(level: settings.safety, blockedApps: settings.blockedApps); return o
     }
     func applicationSupportsSecureRestorableState(_ a: NSApplication) -> Bool { true }

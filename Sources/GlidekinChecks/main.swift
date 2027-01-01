@@ -275,6 +275,20 @@ await check("clicking a dead button forever is caught") {
     expect(await r.ev.wait(isProblem)); equal(r.mac.log.count, 3)
 }
 
+print("Language and typing")
+await check("replacing text needs a named field") {
+    equal(try? ActionParser.parse(#"{"do":"type","text":"New York","id":"e4","replace":true}"#).action, .type("New York", into: .element("e4"), replace: true))
+    equal(try? ActionParser.parse(#"{"do":"type","text":"New York","id":"e4"}"#).action, .type("New York", into: .element("e4")))
+    expect(throwsError { try ActionParser.parse(#"{"do":"type","text":"x","replace":true}"#) })
+    expect(throwsError { try ActionParser.parse(#"{"do":"type","text":"x","x":5,"y":5,"replace":true}"#) })
+}
+await check("the model is told the language from Settings") {
+    var o = Agent.Options(); o.language = "en-IN"
+    let r = rig([done], options: o); await r.agent.submit("show me New York", voice: true)
+    expect(await r.ev.wait(isDone))
+    expect(r.model.requests.last?.user.contains("SETTING: the user's language is en-IN") == true)
+}
+
 print("Settings and providers")
 await check("old settings files survive new fields") { let s = Config.decode(Data(#"{"language":"hi-IN","gone":1}"#.utf8)); equal(s.language, "hi-IN"); equal(s.pace, .fast) }
 await check("keys and screenshots never travel over plain http") {

@@ -31,10 +31,10 @@ actor ParakeetHub {
         loaded = try await loading!.value
     }
 
-    func transcribe(_ samples: [Float]) async throws -> String {
+    func transcribe(_ samples: [Float], language: String) async throws -> String {
         guard let m = loaded else { throw SpeechProblem("The voice model isn’t loaded.") }
         var s = TdtDecoderState.make(decoderLayers: await m.decoderLayerCount)
-        return try await m.transcribe(samples, decoderState: &s).text
+        return try await m.transcribe(samples, decoderState: &s, language: Language(rawValue: String(language.prefix(2)).lowercased())).text
     }
 }
 
@@ -42,14 +42,14 @@ actor ParakeetHub {
 /// behaves like streaming, with the accuracy of hearing the whole sentence.
 final class ParakeetSpeech: SpeechEngine, @unchecked Sendable {
     static let languages: Set<String> = ["bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk"]
-    private let onPartial: (String) -> Void, onProblem: (String) -> Void
+    private let language: String, onPartial: (String) -> Void, onProblem: (String) -> Void
     private let lock = NSLock()
     private let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
     private var conv: AVAudioConverter?, inFormat: AVAudioFormat?
     private var samples: [Float] = [], spoken = 0, lastSpoken = 0, read = 0, generation = 0, busy = false, alive = false, failures = 0
     private let lead = 6_400, step = 4_000, tail = 3_200         // 0.4 s kept before speech, 0.25 s between reads, 0.2 s after
 
-    init(onPartial: @escaping (String) -> Void, onProblem: @escaping (String) -> Void) { self.onPartial = onPartial; self.onProblem = onProblem }
+    init(language: String, onPartial: @escaping (String) -> Void, onProblem: @escaping (String) -> Void) { self.language = language; self.onPartial = onPartial; self.onProblem = onProblem }
     func start() throws { alive = true }
 
     func feed(_ b: AVAudioPCMBuffer, loud: Bool, voiced: Bool) {
@@ -78,7 +78,7 @@ final class ParakeetSpeech: SpeechEngine, @unchecked Sendable {
         clip += [Float](repeating: 0, count: max(8_000, 24_000 - clip.count))      // very short clips lose words without padding
         Task.detached(priority: .userInitiated) { [self] in
             let r: Result<String, Error>
-            do { r = .success(try await ParakeetHub.shared.transcribe(clip)) } catch { r = .failure(error) }
+            do { r = .success(try await ParakeetHub.shared.transcribe(clip, language: language)) } catch { r = .failure(error) }
             self.finished(r, g, end)
         }
     }
@@ -141,9 +141,9 @@ enum ParakeetSupport {
         try await ParakeetHub.shared.load(english: language.lowercased().hasPrefix("en"), progress: progress)
         #endif
     }
-    static func engine(onPartial: @escaping (String) -> Void, onProblem: @escaping (String) -> Void) -> SpeechEngine? {
+    static func engine(_ language: String, onPartial: @escaping (String) -> Void, onProblem: @escaping (String) -> Void) -> SpeechEngine? {
         #if canImport(FluidAudio) && arch(arm64)
-        return ParakeetSpeech(onPartial: onPartial, onProblem: onProblem)
+        return ParakeetSpeech(language: language, onPartial: onPartial, onProblem: onProblem)
         #else
         return nil
         #endif
