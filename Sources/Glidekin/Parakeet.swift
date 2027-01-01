@@ -52,7 +52,7 @@ final class ParakeetSpeech: SpeechEngine, @unchecked Sendable {
     init(onPartial: @escaping (String) -> Void, onProblem: @escaping (String) -> Void) { self.onPartial = onPartial; self.onProblem = onProblem }
     func start() throws { alive = true }
 
-    func feed(_ b: AVAudioPCMBuffer, voiced: Bool) {
+    func feed(_ b: AVAudioPCMBuffer, loud: Bool, voiced: Bool) {
         guard let s = resample(b) else { return }
         lock.lock(); defer { lock.unlock() }
         guard alive else { return }
@@ -154,8 +154,8 @@ enum ParakeetSupport {
 enum SpeechTest {
     static func run(_ args: [String]) -> Never {
         let out = Locked<[String]>([]), ear = Locked(Endpointer()), voice = Voice()
-        func note(_ s: String) { print(s); out.value += [s] }
-        func finish(_ code: Int32) -> Never { try? out.value.joined(separator: "\n").write(toFile: args[1], atomically: true, encoding: .utf8); exit(code) }
+        @Sendable func note(_ s: String) { print(s); out.value += [s] }
+        @Sendable func finish(_ code: Int32) -> Never { try? out.value.joined(separator: "\n").write(toFile: args[1], atomically: true, encoding: .utf8); exit(code) }
         var s = Config(); s.speech = .parakeet; s.language = "en-US"
         let config = s
         voice.onProblem = { note("PROBLEM \($0)"); finish(1) }
