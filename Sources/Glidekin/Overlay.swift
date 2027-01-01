@@ -24,7 +24,8 @@ let glidekinAccent = NSColor(srgbRed: 1.0, green: 0.42, blue: 0.21, alpha: 1)
             w.isOpaque = false; w.backgroundColor = .clear; w.hasShadow = false; w.ignoresMouseEvents = true
             w.level = .screenSaver; w.hidesOnDeactivate = false; w.isReleasedWhenClosed = false
             w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-            w.sharingType = .none
+            // Visible in your own recordings. The model still never sees it: Capture leaves out every window of ours.
+            w.sharingType = .readOnly
             let v = NSView(frame: NSRect(origin: .zero, size: s.frame.size))
             v.wantsLayer = true; v.setAccessibilityElement(false)
             w.contentView = v; w.setAccessibilityElement(false)

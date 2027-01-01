@@ -1,8 +1,7 @@
-**Voice now works far better.** Glidekin uses Parakeet Ultra, a speech model that runs on your Mac. The first time you turn on the microphone it asks to download the model (about 600 MB, once).
+- Glidekin's orange cursor and drawings now show up in your screen recordings.
+- "Open Edge" works at once without asking the model, like other apps known by one word of their name.
 
-- Words appear as you speak, and it waits for you to finish instead of acting on half a sentence.
-- If Apple's speech recognition hears you but returns nothing, Glidekin says so instead of staying silent.
-- The self-test keeps clear of the Dock.
+New since 0.3: voice uses Parakeet Ultra, a speech model that runs on your Mac. The first time you turn on the microphone it asks to download the model (about 600 MB, once).
 
 ## Install
 
